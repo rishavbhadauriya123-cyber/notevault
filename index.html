@@ -1,0 +1,1611 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0b1020" />
+  <title>NoteVault — Academic Notes &amp; Exam Prep Hub</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  <style>
+    * { box-sizing: border-box; }
+    :root {
+      --bg: #090d18;
+      --panel: #111827;
+      --panel2: #151e30;
+      --line: rgba(174, 190, 220, .14);
+      --text: #f3f6ff;
+      --muted: #93a0b8;
+      --purple: #9b8cff;
+      --cyan: #70d9d0;
+      --font: 'DM Sans', sans-serif;
+      --display: 'Space Grotesk', sans-serif;
+    }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      background:
+        radial-gradient(circle at 12% 8%, rgba(120, 101, 237, .14), transparent 36%),
+        radial-gradient(circle at 88% 24%, rgba(112, 217, 208, .11), transparent 38%),
+        var(--bg);
+      color: var(--text);
+      font-family: var(--font);
+      overflow-x: hidden;
+    }
+    button, input, select, textarea { font: inherit; }
+    button, a { -webkit-tap-highlight-color: transparent; }
+    a { color: inherit; text-decoration: none; }
+
+    /* Subtle ambient background glows */
+    .ambient {
+      position: absolute;
+      width: 460px;
+      height: 460px;
+      border-radius: 50%;
+      filter: blur(110px);
+      opacity: .14;
+      pointer-events: none;
+    }
+    .ambient-one { background: #7558ff; top: 70px; left: -260px; }
+    .ambient-two { background: #16b7b0; top: 520px; right: -300px; }
+
+    /* Top navigation bar */
+    .topbar {
+      height: 82px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 max(calc((100vw - 1180px) / 2), 5.5vw);
+      border-bottom: 1px solid var(--line);
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      background: rgba(9, 13, 24, .82);
+      backdrop-filter: blur(18px);
+    }
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font: 700 21px var(--display);
+      letter-spacing: -.8px;
+    }
+    .brand-mark, .mini-logo {
+      width: 31px;
+      height: 31px;
+      display: grid;
+      place-items: center;
+      border-radius: 10px;
+      background: linear-gradient(140deg, #a697ff, #6c59db);
+      color: white;
+      font: 700 17px var(--display);
+      box-shadow: 0 5px 22px #8975ff40;
+    }
+    .brand-accent { color: var(--purple); }
+    .desktop-nav { display: flex; gap: 28px; color: #aab4c9; font-size: 13px; }
+    .desktop-nav a:hover { color: white; }
+    .header-actions { display: flex; align-items: center; gap: 10px; }
+
+    /* Buttons */
+    .btn {
+      border: 1px solid transparent;
+      border-radius: 10px;
+      padding: 11px 17px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      transition: .2s ease;
+    }
+    .btn:hover { transform: translateY(-2px); }
+    .btn-primary {
+      background: linear-gradient(135deg, #a99aff, #7865ed);
+      color: white;
+      box-shadow: 0 7px 22px #8772ff35;
+    }
+    .btn-primary:hover { box-shadow: 0 10px 28px #8772ff58; }
+    .btn-ghost { background: transparent; color: #c4cce0; }
+    .btn-outline { border-color: #39445c; color: #e3e8f5; background: #111827; }
+    .btn-outline:hover, .btn-ghost:hover { border-color: #8e80ec; color: white; }
+    .btn-large { padding: 15px 21px; }
+    .btn-full { width: 100%; margin-top: 8px; }
+    .icon-btn {
+      background: #202a3d;
+      border: 1px solid var(--line);
+      color: white;
+      border-radius: 9px;
+      padding: 10px 13px;
+      cursor: pointer;
+    }
+    .hidden { display: none !important; }
+    .user-chip {
+      font-size: 12px;
+      color: #c9d2e5;
+      padding: 8px 12px;
+      border: 1px solid var(--line);
+      border-radius: 20px;
+      background: rgba(21, 30, 48, .75);
+    }
+
+    /* Hero section */
+    .hero {
+      max-width: 1180px;
+      margin: auto;
+      min-height: 560px;
+      padding: 84px 22px 68px;
+      display: grid;
+      grid-template-columns: 1.04fr .96fr;
+      align-items: center;
+      gap: 50px;
+      position: relative;
+    }
+    .eyebrow {
+      font-size: 10px;
+      letter-spacing: 2px;
+      font-weight: 700;
+      color: #a99aff;
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      text-transform: uppercase;
+    }
+    .live-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #73e1c5;
+      box-shadow: 0 0 12px #73e1c5;
+    }
+    .hero h1 {
+      font: 700 clamp(44px, 5.5vw, 68px)/1.06 var(--display);
+      letter-spacing: -3.4px;
+      margin: 22px 0 20px;
+    }
+    .hero h1 span, .section-heading h2 span, .how-section h2 span {
+      background: linear-gradient(100deg, #a99aff, #72d9d0);
+      background-clip: text;
+      -webkit-background-clip: text;
+      color: transparent;
+    }
+    .hero-description {
+      max-width: 510px;
+      color: #9ba7bd;
+      line-height: 1.8;
+      font-size: 15px;
+    }
+    .hero-actions { display: flex; gap: 12px; margin-top: 29px; flex-wrap: wrap; }
+    .trust-row {
+      display: flex;
+      align-items: center;
+      gap: 13px;
+      margin-top: 36px;
+      color: #8996ad;
+      font-size: 11px;
+    }
+    .trust-row b { color: #e5eafa; }
+    .avatar-stack { display: flex; padding-left: 4px; }
+    .avatar-stack i {
+      font-style: normal;
+      width: 27px;
+      height: 27px;
+      margin-left: -5px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      background: #5e5599;
+      border: 2px solid var(--bg);
+      font-size: 10px;
+      color: white;
+    }
+    .avatar-stack i:nth-child(2) { background: #287d7a; }
+    .avatar-stack i:nth-child(3) { background: #b16d70; }
+    .avatar-stack i:nth-child(4) { background: #29364e; }
+
+    /* Hero preview graphic */
+    .hero-visual {
+      height: 390px;
+      position: relative;
+      display: grid;
+      place-items: center;
+    }
+    .visual-glow {
+      position: absolute;
+      width: 280px;
+      height: 280px;
+      background: #7865ed;
+      filter: blur(100px);
+      opacity: .24;
+    }
+    .preview-card {
+      width: min(330px, 82%);
+      height: 292px;
+      position: relative;
+      z-index: 2;
+      padding: 22px;
+      border: 1px solid #68708b55;
+      border-radius: 19px;
+      background: linear-gradient(145deg, #1c2840, #101727);
+      box-shadow: 0 30px 90px #0009;
+      transform: rotate(-4deg);
+      transition: transform .3s ease;
+    }
+    .preview-card:hover { transform: rotate(-1deg) translateY(-4px); }
+    .preview-head {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      font-size: 9px;
+      letter-spacing: 1.5px;
+      color: #a5b1c9;
+    }
+    .mini-logo { width: 23px; height: 23px; font-size: 12px; border-radius: 7px; }
+    .preview-dots { margin-left: auto; color: #73809b; letter-spacing: 3px; }
+    .preview-title {
+      font: 700 28px/1.12 var(--display);
+      margin-top: 32px;
+      letter-spacing: -1.1px;
+    }
+    .preview-sub { color: #8f9bb1; font-size: 11px; margin-top: 10px; }
+    .preview-lines { display: grid; gap: 8px; margin-top: 26px; }
+    .preview-lines i { height: 5px; border-radius: 8px; background: #34415b; width: 92%; }
+    .preview-lines i:nth-child(2) { width: 75%; }
+    .preview-lines i:nth-child(3) { width: 55%; }
+    .preview-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 24px;
+      color: #91a0b9;
+      font-size: 9px;
+    }
+    .file-pill {
+      padding: 6px 9px;
+      border-radius: 6px;
+      background: #7465ce35;
+      color: #b9adff;
+      font-weight: 700;
+      letter-spacing: 1px;
+    }
+    .floating-tag {
+      position: absolute;
+      z-index: 3;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 12px 15px;
+      background: #182238;
+      border: 1px solid #7785a533;
+      border-radius: 12px;
+      box-shadow: 0 15px 40px #0006;
+    }
+    .floating-tag b, .floating-tag small { display: block; }
+    .floating-tag b { font-size: 11px; }
+    .floating-tag small { font-size: 9px; color: #91a0b9; margin-top: 3px; }
+    .tag-top { top: 34px; right: 0; }
+    .tag-bottom { bottom: 36px; left: 0; }
+    .tag-icon {
+      width: 29px;
+      height: 29px;
+      border-radius: 9px;
+      display: grid;
+      place-items: center;
+    }
+    .purple { background: #8069ec30; color: #b9aaff; }
+    .green { background: #3bc49a25; color: #74e2b9; }
+    .orbit {
+      position: absolute;
+      border: 1px solid #8c83db25;
+      border-radius: 50%;
+      width: 360px;
+      height: 360px;
+      pointer-events: none;
+    }
+    .orbit-two { width: 430px; height: 430px; border-color: #75d8d022; }
+
+    /* Stats strip */
+    .stats-strip {
+      max-width: 1135px;
+      margin: 0 auto 80px;
+      padding: 25px 20px;
+      border-top: 1px solid var(--line);
+      border-bottom: 1px solid var(--line);
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+    }
+    .stats-strip div {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 5px;
+      border-right: 1px solid var(--line);
+    }
+    .stats-strip div:last-child { border: 0; }
+    .stats-strip strong { font: 700 25px var(--display); }
+    .stats-strip span { font-size: 11px; color: #8794ab; }
+
+    /* Library and How-It-Works sections */
+    .library-section, .how-section {
+      max-width: 1180px;
+      margin: auto;
+      padding: 0 22px 96px;
+    }
+    .section-heading {
+      display: flex;
+      align-items: end;
+      justify-content: space-between;
+      gap: 20px;
+    }
+    .section-heading h2, .how-section h2 {
+      font: 700 clamp(30px, 4vw, 43px)/1.15 var(--display);
+      letter-spacing: -1.8px;
+      margin: 12px 0 9px;
+    }
+    .section-heading p, .how-section > p { color: var(--muted); font-size: 13px; margin: 0; }
+
+    /* Search, filters & categories */
+    .toolbar { display: flex; gap: 12px; margin-top: 32px; flex-wrap: wrap; }
+    .search-box {
+      flex: 1;
+      min-width: 240px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 0 14px;
+      background: #111a2a;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      color: #9aa6bd;
+    }
+    .search-box:focus-within { border-color: #9b8cff; }
+    .search-box > span { font-size: 21px; }
+    .search-box input {
+      width: 100%;
+      border: 0;
+      outline: 0;
+      background: transparent;
+      color: white;
+      padding: 13px 0;
+      font-size: 12px;
+    }
+    .search-box input::placeholder { color: #68758d; }
+    .search-box kbd {
+      font-size: 9px;
+      white-space: nowrap;
+      padding: 4px 6px;
+      border: 1px solid #39445a;
+      border-radius: 5px;
+      color: #8190a8;
+    }
+    .toolbar select, .field-label select {
+      background: #111a2a;
+      border: 1px solid var(--line);
+      color: #c5cee0;
+      border-radius: 10px;
+      padding: 0 13px;
+      font-size: 11px;
+      outline: 0;
+      min-width: 145px;
+      min-height: 42px;
+    }
+    .toolbar select option, .field-label select option { background: #111827; }
+
+    .category-row {
+      display: flex;
+      gap: 8px;
+      margin: 20px 0 24px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+    }
+    .category {
+      white-space: nowrap;
+      border: 1px solid transparent;
+      background: transparent;
+      color: #8996ad;
+      border-radius: 8px;
+      padding: 9px 12px;
+      font-size: 11px;
+      cursor: pointer;
+      transition: .18s ease;
+    }
+    .category.active, .category:hover {
+      background: #8270ed22;
+      border-color: #9a8aff4d;
+      color: #d0c8ff;
+    }
+    .category span { margin-left: 6px; color: #9c90e9; }
+
+    /* Interactive widgets: Number Base Converter, Exam Practice Bank, Formula Sheet, Difference Between */
+    .converter-box, .practice-box {
+      margin-top: 24px;
+      padding: 20px;
+      border-radius: 16px;
+      background: linear-gradient(150deg, rgba(21, 31, 52, .96), rgba(12, 18, 32, .97));
+      border: 1px solid rgba(155, 140, 255, .22);
+      box-shadow: 0 14px 36px rgba(3, 6, 17, .38);
+    }
+    .converter-box {
+      border-color: rgba(112, 217, 208, .26);
+    }
+    .converter-head, .practice-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+    .converter-head h3, .practice-head h3 {
+      margin: 0;
+      font: 600 17px var(--display);
+      color: var(--text);
+    }
+    .converter-head span { font-size: 11px; color: var(--cyan); }
+    .converter-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+    }
+    .base-field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      font-size: 11px;
+      font-weight: 600;
+      color: #b7c2d8;
+    }
+    .base-field input {
+      width: 100%;
+      background: #0b1220;
+      border: 1px solid #34415a;
+      border-radius: 9px;
+      padding: 10px 12px;
+      color: #f3f6ff;
+      font: 600 12px ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      outline: 0;
+    }
+    .base-field input:focus { border-color: var(--cyan); }
+    .converter-foot {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-top: 12px;
+      font-size: 11px;
+      color: var(--muted);
+    }
+    .converter-foot code {
+      color: #c9f7f2;
+      background: rgba(112, 217, 208, .12);
+      padding: 3px 7px;
+      border-radius: 6px;
+    }
+
+    .practice-controls {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+    .practice-controls select, .practice-controls input[type="search"] {
+      background: #0b1220;
+      border: 1px solid #34415a;
+      color: #eef3ff;
+      border-radius: 8px;
+      padding: 8px 11px;
+      font-size: 11px;
+      outline: 0;
+    }
+    .practice-controls select:focus, .practice-controls input[type="search"]:focus {
+      border-color: var(--purple);
+    }
+    .practice-list {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 14px;
+    }
+    .practice-card {
+      background: rgba(11, 18, 32, .9);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 15px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      transition: border-color .2s ease, transform .2s ease;
+    }
+    .practice-card:hover {
+      border-color: rgba(155, 140, 255, .42);
+      transform: translateY(-2px);
+    }
+    .practice-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 10px;
+    }
+    .practice-q {
+      margin: 0;
+      font-size: 12.5px;
+      line-height: 1.6;
+      color: #eef3ff;
+      font-weight: 600;
+      white-space: pre-wrap;
+    }
+    .practice-sol {
+      margin: 0;
+      padding: 11px 12px;
+      border-radius: 9px;
+      background: rgba(112, 217, 208, .07);
+      border: 1px solid rgba(112, 217, 208, .22);
+      color: #d5f9f5;
+      font: 11px/1.6 ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      white-space: pre-wrap;
+      overflow-x: auto;
+    }
+
+    /* Notes cards grid */
+    .notes-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+    .note-card {
+      background: linear-gradient(155deg, rgba(22, 33, 53, .96), rgba(14, 21, 36, .96));
+      border: 1px solid rgba(155, 140, 255, .17);
+      border-radius: 16px;
+      padding: 20px;
+      transition: .24s ease;
+      min-width: 0;
+      box-shadow: 0 10px 30px rgba(3, 6, 17, .35);
+      display: flex;
+      flex-direction: column;
+    }
+    .note-card:hover {
+      transform: translateY(-5px);
+      border-color: rgba(155, 140, 255, .55);
+      box-shadow: 0 18px 46px rgba(10, 15, 32, .65), 0 0 24px rgba(135, 114, 255, .14);
+    }
+    .diagram-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 9px;
+      font-weight: 700;
+      letter-spacing: .7px;
+      text-transform: uppercase;
+      color: #72d9d0;
+      background: rgba(112, 217, 208, .12);
+      border: 1px solid rgba(112, 217, 208, .28);
+      border-radius: 999px;
+      padding: 4px 8px;
+      margin-left: 6px;
+    }
+    .note-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .file-icon {
+      width: 42px;
+      height: 42px;
+      flex-shrink: 0;
+      border-radius: 12px;
+      display: grid;
+      place-items: center;
+      background: #8170e926;
+      color: #b8aaff;
+      font-size: 17px;
+    }
+    .file-icon.green-bg { background: #39b99420; color: #78dfbd; }
+    .file-icon.orange-bg { background: #d99a4a20; color: #efbd7b; }
+    .file-icon.blue-bg { background: #5c9be326; color: #8ec1ff; }
+    .note-type {
+      font-size: 9px;
+      letter-spacing: .8px;
+      text-transform: uppercase;
+      color: #b6abff;
+      background: #8372e524;
+      border-radius: 5px;
+      padding: 6px 8px;
+      font-weight: 700;
+    }
+    .note-card h3 {
+      font: 600 17px/1.35 var(--display);
+      letter-spacing: -.3px;
+      margin: 18px 0 8px;
+      overflow-wrap: anywhere;
+    }
+    .note-description {
+      font-size: 11.5px;
+      color: #929fb5;
+      line-height: 1.65;
+      margin: 0;
+      flex: 1;
+    }
+    .note-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-top: 14px;
+      padding-top: 12px;
+      border-top: 1px solid var(--line);
+      font-size: 10px;
+      color: #8491a8;
+    }
+    .note-meta + .note-meta {
+      margin-top: 8px;
+      padding-top: 8px;
+      border-top: 0;
+    }
+    .note-subject { color: #c4cfe4; font-weight: 600; }
+    .note-actions { display: flex; gap: 8px; margin-top: 14px; }
+    .note-actions button { flex: 1; }
+    .small-btn {
+      border: 1px solid #3a465e;
+      background: #1a263a;
+      color: #e4ecfc;
+      border-radius: 8px;
+      padding: 9px 10px;
+      font-size: 10.5px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: .18s ease;
+    }
+    .small-btn.download {
+      background: #8270e9;
+      color: white;
+      border-color: #8270e9;
+    }
+    .small-btn:hover { filter: brightness(1.15); transform: translateY(-1px); }
+
+    .empty-state {
+      text-align: center;
+      padding: 55px 20px;
+      color: #9aa6bb;
+    }
+    .empty-icon { font-size: 38px; color: #9b8cff; }
+    .empty-state h3 { color: white; font: 600 20px var(--display); margin: 10px; }
+    .empty-state p { font-size: 12px; margin-bottom: 20px; }
+
+    /* How it works & study tips */
+    .how-section { padding-top: 10px; }
+    .how-section h2 { margin-bottom: 35px; }
+    .steps-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+    .step-card {
+      position: relative;
+      padding: 24px;
+      border: 1px solid var(--line);
+      background: #111a2a;
+      border-radius: 14px;
+      min-height: 190px;
+    }
+    .step-number {
+      position: absolute;
+      right: 20px;
+      top: 20px;
+      font: 700 12px var(--display);
+      color: #5b6680;
+    }
+    .step-icon {
+      font-size: 23px;
+      color: #a99aff;
+      background: #8b78f01c;
+      width: 43px;
+      height: 43px;
+      border-radius: 12px;
+      display: grid;
+      place-items: center;
+    }
+    .step-card h3 { font: 600 16px var(--display); margin: 18px 0 8px; }
+    .step-card p {
+      font-size: 11px;
+      color: #929fb5;
+      line-height: 1.7;
+      max-width: 280px;
+      margin: 0;
+    }
+
+    /* Footer */
+    footer {
+      border-top: 1px solid var(--line);
+      padding: 27px max(calc((100vw - 1180px) / 2), 5.5vw);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      color: #75829a;
+      font-size: 10px;
+    }
+    footer .brand { color: white; font-size: 17px; }
+    footer .brand-mark { width: 26px; height: 26px; font-size: 14px; }
+
+    /* Modals & toast */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: #030611d1;
+      backdrop-filter: blur(9px);
+      z-index: 20;
+      display: grid;
+      place-items: center;
+      padding: 18px;
+      overflow-y: auto;
+    }
+    .modal {
+      position: relative;
+      width: min(100%, 460px);
+      background: #121b2c;
+      border: 1px solid #66718c45;
+      border-radius: 18px;
+      padding: 30px;
+      box-shadow: 0 30px 100px #000b;
+      max-height: 95vh;
+      overflow-y: auto;
+    }
+    .upload-modal { width: min(100%, 620px); }
+    .modal-close {
+      position: absolute;
+      right: 17px;
+      top: 14px;
+      background: transparent;
+      border: 0;
+      color: #9aa7bd;
+      font-size: 26px;
+      cursor: pointer;
+    }
+    .modal-brand { margin-bottom: 18px; }
+    .modal h2 { font: 700 28px var(--display); letter-spacing: -1px; margin: 10px 0 7px; }
+    .modal-intro {
+      font-size: 12px;
+      color: #95a2b9;
+      line-height: 1.6;
+      margin: 0 0 22px;
+    }
+    .auth-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      background: #0b1220;
+      border-radius: 9px;
+      padding: 4px;
+      margin-bottom: 19px;
+    }
+    .auth-tab {
+      border: 0;
+      background: transparent;
+      color: #8996ad;
+      padding: 9px;
+      border-radius: 7px;
+      font-size: 11px;
+      cursor: pointer;
+    }
+    .auth-tab.active { background: #29334b; color: white; }
+    .field-label {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      color: #c5cee0;
+      font-size: 11px;
+      font-weight: 600;
+      margin: 13px 0;
+    }
+    .field-label input, .field-label select, .field-label textarea {
+      width: 100%;
+      background: #0c1423;
+      border: 1px solid #34415a;
+      border-radius: 8px;
+      padding: 12px;
+      color: white;
+      outline: 0;
+      font-size: 12px;
+    }
+    .field-label input:focus, .field-label select:focus, .field-label textarea:focus {
+      border-color: #9b8cff;
+    }
+    .field-label input[type=file] { padding: 10px; font-size: 10px; }
+    .field-label textarea { resize: vertical; }
+    .field-help { font-size: 10px; color: #8190a8; font-weight: 400; }
+    .form-two { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .demo-note {
+      text-align: center;
+      color: #75839b;
+      font-size: 9.5px;
+      line-height: 1.5;
+      margin: 16px 0 0;
+    }
+    .toast {
+      position: fixed;
+      z-index: 30;
+      bottom: 24px;
+      left: 50%;
+      transform: translate(-50%, 20px);
+      background: #e9e5ff;
+      color: #201a43;
+      padding: 12px 18px;
+      border-radius: 9px;
+      font-size: 12px;
+      font-weight: 700;
+      box-shadow: 0 10px 30px #0007;
+      opacity: 0;
+      pointer-events: none;
+      transition: .25s;
+    }
+    .toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+    @media(max-width: 850px) {
+      .hero { gap: 15px; padding-top: 65px; }
+      .hero h1 { font-size: 52px; }
+      .hero-visual { transform: scale(.88); }
+      .notes-grid { grid-template-columns: repeat(2, 1fr); }
+      .converter-grid { grid-template-columns: repeat(2, 1fr); }
+      .practice-list { grid-template-columns: 1fr; }
+      .toolbar { flex-wrap: wrap; }
+      .search-box { flex-basis: 100%; }
+      .toolbar select { flex: 1; height: 42px; }
+    }
+    @media(max-width: 620px) {
+      .topbar { height: 68px; padding: 0 18px; }
+      .desktop-nav { display: none; }
+      .header-actions { gap: 5px; }
+      .header-actions .btn { padding: 9px 10px; font-size: 10px; }
+      .user-chip { display: none !important; }
+      .hero {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        padding: 56px 22px 35px;
+        gap: 0;
+      }
+      .hero h1 { font-size: 46px; letter-spacing: -2.5px; }
+      .hero-description { font-size: 13px; }
+      .hero-actions { flex-wrap: wrap; }
+      .hero-visual {
+        width: 100%;
+        height: 300px;
+        transform: scale(.88);
+        transform-origin: center top;
+        margin-top: 18px;
+      }
+      .tag-top { right: -4px; }
+      .tag-bottom { left: -4px; }
+      .stats-strip {
+        margin: 0 18px 65px;
+        grid-template-columns: repeat(2, 1fr);
+        row-gap: 20px;
+      }
+      .stats-strip div:nth-child(2) { border: 0; }
+      .stats-strip strong { font-size: 22px; }
+      .library-section, .how-section {
+        padding-left: 18px;
+        padding-right: 18px;
+        padding-bottom: 70px;
+      }
+      .section-heading { align-items: flex-start; flex-direction: column; }
+      .section-heading h2, .how-section h2 { font-size: 32px; }
+      .section-heading > .btn { width: 100%; }
+      .notes-grid { grid-template-columns: 1fr; }
+      .converter-grid { grid-template-columns: 1fr; }
+      .note-card { padding: 17px; }
+      .steps-grid { grid-template-columns: 1fr; }
+      .step-card { min-height: 160px; }
+      .category-row { margin-top: 17px; }
+      footer { padding: 24px 18px; gap: 12px; flex-wrap: wrap; }
+      footer p { order: 3; width: 100%; margin: 0; }
+      .form-two { grid-template-columns: 1fr; gap: 0; }
+      .modal { padding: 25px 20px; }
+      .preview-card { width: 280px; }
+      .floating-tag { padding: 10px; }
+      .floating-tag b { font-size: 10px; }
+    }
+    @media(prefers-reduced-motion: reduce) {
+      * { scroll-behavior: auto !important; transition: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <!-- Ambient glow elements -->
+  <div class="ambient ambient-one"></div>
+  <div class="ambient ambient-two"></div>
+
+  <!-- Top navigation bar -->
+  <header class="topbar">
+    <a class="brand" href="#" aria-label="NoteVault home">
+      <span class="brand-mark">N</span><span>note<span class="brand-accent">vault</span></span>
+    </a>
+    <nav class="desktop-nav">
+      <a href="#library">Notes</a>
+      <a href="#practiceBank">Practice Q&amp;A</a>
+      <a href="#formulaSheet">Formulas</a>
+      <a href="#diffBank">Differences</a>
+      <a href="#how-it-works">How it works</a>
+    </nav>
+    <div class="header-actions">
+      <span class="user-chip hidden" id="userChip"></span>
+      <button class="btn btn-ghost" id="loginOpen">Log in</button>
+      <button class="btn btn-primary" id="signupOpen">Get started <span>↗</span></button>
+      <button class="icon-btn hidden" id="logoutBtn" aria-label="Log out" title="Log out">↪</button>
+    </div>
+  </header>
+
+  <main>
+    <!-- Hero section -->
+    <section class="hero">
+      <div class="hero-copy">
+        <div class="eyebrow"><span class="live-dot"></span> YOUR CAMPUS, ONE KNOWLEDGE HUB</div>
+        <h1>Study smarter.<br><span>Share knowledge.</span></h1>
+        <p class="hero-description">A focused place for university and engineering notes, worked diagrams, formulas, practice questions, and exam comparisons. Search, preview, download, and test yourself in one place.</p>
+        <div class="hero-actions">
+          <a class="btn btn-primary btn-large" href="#library">Explore notes <span>↓</span></a>
+          <button class="btn btn-outline btn-large" id="heroUpload">＋ Share your notes</button>
+        </div>
+        <div class="trust-row">
+          <div class="avatar-stack"><i>R</i><i>A</i><i>S</i><i>+</i></div>
+          <span><b id="communityCount">1,240+</b> students learning together</span>
+        </div>
+      </div>
+
+      <div class="hero-visual" aria-label="Notes dashboard preview">
+        <div class="visual-glow"></div>
+        <div class="floating-tag tag-top">
+          <span class="tag-icon purple">✦</span>
+          <span><b>Diagrams + Solutions</b><small>Step-by-step exam prep</small></span>
+        </div>
+        <div class="preview-card">
+          <div class="preview-head">
+            <span class="mini-logo">N</span><span>YOUR LIBRARY</span><span class="preview-dots">•••</span>
+          </div>
+          <div class="preview-title">Engineering<br>Mathematics</div>
+          <div class="preview-sub">Calculus · Matrices · ODEs · Formulas</div>
+          <div class="preview-lines"><i></i><i></i><i></i></div>
+          <div class="preview-footer">
+            <span class="file-pill">STUDY PACK</span><span>↗  27 curated notes</span>
+          </div>
+        </div>
+        <div class="floating-tag tag-bottom">
+          <span class="tag-icon green">✓</span>
+          <span><b>Exam ready</b><small>Practice bank &amp; converters</small></span>
+        </div>
+        <div class="orbit orbit-one"></div>
+        <div class="orbit orbit-two"></div>
+      </div>
+    </section>
+
+    <!-- Stats strip -->
+    <section class="stats-strip">
+      <div><strong id="notesCount">27</strong><span>Shared resources</span></div>
+      <div><strong>12+</strong><span>Core topics covered</span></div>
+      <div><strong>24/7</strong><span>Learn anytime</span></div>
+      <div><strong>100%</strong><span>Self-contained study hub</span></div>
+    </section>
+
+    <!-- Knowledge Library section -->
+    <section class="library-section" id="library">
+      <div class="section-heading">
+        <div>
+          <div class="eyebrow">THE KNOWLEDGE LIBRARY</div>
+          <h2>Find your next <span>aha moment.</span></h2>
+          <p>Explore detailed notes, syntax examples, ASCII diagrams, and step-by-step solutions.</p>
+        </div>
+        <button class="btn btn-primary" id="uploadOpen">＋ Upload notes</button>
+      </div>
+
+      <div class="toolbar">
+        <label class="search-box">
+          <span>⌕</span>
+          <input id="searchInput" type="search" placeholder="Search notes, subjects, syntax or topics..." />
+          <kbd>⌘ K</kbd>
+        </label>
+        <select id="subjectFilter" aria-label="Filter by subject">
+          <option value="All">All subjects</option>
+          <option>Engineering Mathematics</option>
+          <option>Digital Electronics</option>
+          <option>C Programming</option>
+          <option>Engineering Chemistry</option>
+          <option>Physics</option>
+          <option value="Other">Data Structures &amp; Other</option>
+        </select>
+        <select id="sortFilter" aria-label="Sort notes">
+          <option value="newest">Newest first</option>
+          <option value="popular">Most popular</option>
+          <option value="az">A to Z</option>
+        </select>
+        <button class="btn btn-outline" id="resetSampleNotes" type="button" title="Restore sample notes">↺ Reset notes</button>
+      </div>
+
+      <div class="category-row" id="categoryRow">
+        <button class="category active" data-category="All">All notes <span id="allPill">27</span></button>
+        <button class="category" data-category="Exam Prep">Exam prep</button>
+        <button class="category" data-category="Lecture Notes">Lecture notes</button>
+        <button class="category" data-category="Assignments">Assignments</button>
+        <button class="category" data-category="Lab Work">Lab work</button>
+      </div>
+
+      <div class="notes-grid" id="notesGrid"></div>
+
+      <!-- Important exam practice questions with step-by-step solutions -->
+      <div class="practice-box" id="practiceBank" aria-label="Important exam practice questions">
+        <div class="practice-head">
+          <h3>📝 Important Exam Practice Questions &amp; Detailed Solutions</h3>
+          <div class="practice-controls">
+            <select id="practiceSubject" aria-label="Filter practice questions by subject">
+              <option value="All">All subjects</option>
+              <option>Engineering Mathematics</option>
+              <option>Digital Electronics</option>
+              <option>C Programming</option>
+              <option>Engineering Chemistry</option>
+              <option>Physics</option>
+              <option value="Other">Data Structures &amp; Other</option>
+            </select>
+            <button class="small-btn" id="toggleAllSolutions" type="button">Show all solutions</button>
+          </div>
+        </div>
+        <div class="practice-list" id="practiceList"></div>
+      </div>
+
+      <!-- Quick reference formula cards across core subjects -->
+      <div class="practice-box" id="formulaSheet" aria-label="Quick exam formula sheet">
+        <div class="practice-head">
+          <h3>📐 Quick Exam Formula Sheet</h3>
+          <div class="practice-controls">
+            <select id="formulaSubject" aria-label="Filter formulas by subject">
+              <option value="All">All subjects</option>
+              <option>Engineering Mathematics</option>
+              <option>Digital Electronics</option>
+              <option>C Programming</option>
+              <option>Engineering Chemistry</option>
+              <option>Physics</option>
+              <option value="Other">Data Structures &amp; Other</option>
+            </select>
+          </div>
+        </div>
+        <div class="practice-list" id="formulaList"></div>
+      </div>
+
+      <!-- High-yield Difference Between exam comparisons with worked examples -->
+      <div class="practice-box" id="diffBank" aria-label="Difference between exam questions and worked examples">
+        <div class="practice-head">
+          <h3>⚖️ Difference Between — Exam Comparisons &amp; Worked Examples</h3>
+          <div class="practice-controls">
+            <input id="diffSearch" type="search" placeholder="Filter comparisons (e.g. latch, malloc, Mealy, BST)..." style="min-width:220px;" />
+            <select id="diffSubject" aria-label="Filter comparisons by subject">
+              <option value="All">All subjects</option>
+              <option>Engineering Mathematics</option>
+              <option>Digital Electronics</option>
+              <option>C Programming</option>
+              <option>Engineering Chemistry</option>
+              <option>Physics</option>
+              <option value="Other">Data Structures &amp; Other</option>
+            </select>
+            <button class="small-btn" id="toggleAllDiffs" type="button">Expand all details</button>
+          </div>
+        </div>
+        <div class="practice-list" id="diffList"></div>
+      </div>
+
+      <!-- Live Binary / Octal / Decimal / Hexadecimal calculator -->
+      <div class="converter-box" id="baseConverter" aria-label="Number base converter">
+        <div class="converter-head">
+          <h3>⚡ Number Base Converter (Binary · Octal · Decimal · Hex)</h3>
+          <span>Type in any base to convert live</span>
+        </div>
+        <div class="converter-grid">
+          <label class="base-field">
+            Decimal (Base 10)
+            <input id="convDec" type="text" value="53" placeholder="e.g. 53" />
+          </label>
+          <label class="base-field">
+            Binary (Base 2)
+            <input id="convBin" type="text" value="110101" placeholder="e.g. 110101" />
+          </label>
+          <label class="base-field">
+            Octal (Base 8)
+            <input id="convOct" type="text" value="65" placeholder="e.g. 65" />
+          </label>
+          <label class="base-field">
+            Hexadecimal (Base 16)
+            <input id="convHex" type="text" value="35" placeholder="e.g. 35" />
+          </label>
+        </div>
+        <div class="converter-foot">
+          <span id="convComplements">8-bit 1's Comp: <code>11001010</code> · 2's Comp: <code>11001011</code></span>
+          <button class="small-btn" id="convClear" type="button">Clear</button>
+        </div>
+      </div>
+
+      <div class="empty-state hidden" id="emptyState">
+        <div class="empty-icon">⌕</div>
+        <h3>No notes found</h3>
+        <p>Try another search or upload the first resource for this topic.</p>
+        <button class="btn btn-outline" id="clearFilters">Clear filters</button>
+      </div>
+    </section>
+
+    <!-- How it works & Quick Study Tips section -->
+    <section class="how-section" id="how-it-works">
+      <div class="eyebrow">SIMPLE BY DESIGN</div>
+      <h2>Good notes. <span>Good people.</span><br>Better results.</h2>
+      <div class="steps-grid">
+        <article class="step-card">
+          <div class="step-number">01</div>
+          <div class="step-icon">⌕</div>
+          <h3>Find what you need</h3>
+          <p>Search by subject, topic, syntax or resource type to find structured study material.</p>
+        </article>
+        <article class="step-card">
+          <div class="step-number">02</div>
+          <div class="step-icon">⇧</div>
+          <h3>Share your notes</h3>
+          <p>Upload your notes and add details so classmates can preview and download them.</p>
+        </article>
+        <article class="step-card">
+          <div class="step-number">03</div>
+          <div class="step-icon">↗</div>
+          <h3>Learn together</h3>
+          <p>Review worked examples, test yourself with practice questions, and build exam confidence.</p>
+        </article>
+      </div>
+
+      <div class="steps-grid" style="margin-top:16px;">
+        <article class="step-card">
+          <div class="step-number">TIP 01</div>
+          <div class="step-icon">⌘</div>
+          <h3>Fast keyboard search</h3>
+          <p>Press Ctrl/Cmd + K anytime to jump straight into searching notes, formulas or syntax.</p>
+        </article>
+        <article class="step-card">
+          <div class="step-number">TIP 02</div>
+          <div class="step-icon">✓</div>
+          <h3>Active recall sheets</h3>
+          <p>Preview a note first, cover formulas or code syntax, and test yourself before exams.</p>
+        </article>
+        <article class="step-card">
+          <div class="step-number">TIP 03</div>
+          <div class="step-icon">⚑</div>
+          <h3>Clean lab records</h3>
+          <p>Keep units, truth tables, base conversions and edge cases clear for fast revision.</p>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <footer>
+    <a class="brand" href="#"><span class="brand-mark">N</span><span>note<span class="brand-accent">vault</span></span></a>
+    <p>Built for curious minds. Made for exam &amp; lab prep.</p>
+    <span>© 2026 NoteVault</span>
+  </footer>
+
+  <!-- Authentication modal -->
+  <div class="modal-backdrop hidden" id="authModal">
+    <section class="modal auth-modal" role="dialog" aria-modal="true" aria-labelledby="authTitle">
+      <button class="modal-close" data-close="authModal" aria-label="Close">×</button>
+      <div class="modal-brand"><span class="brand-mark">N</span></div>
+      <div class="eyebrow">WELCOME TO NOTEvault</div>
+      <h2 id="authTitle">Your campus library.</h2>
+      <p class="modal-intro">Log in or create a free student account to share resources.</p>
+      <div class="auth-tabs">
+        <button class="auth-tab active" data-auth-tab="login">Log in</button>
+        <button class="auth-tab" data-auth-tab="signup">Sign up</button>
+      </div>
+      <form id="authForm">
+        <label class="field-label">Full name <input id="authName" type="text" placeholder="e.g. Rishav Kumar" autocomplete="name" /></label>
+        <label class="field-label">Email address <input id="authEmail" type="email" placeholder="you@college.edu" required autocomplete="email" /></label>
+        <label class="field-label">Password <input id="authPassword" type="password" placeholder="At least 6 characters" minlength="6" required autocomplete="current-password" /></label>
+        <button class="btn btn-primary btn-full" type="submit" id="authSubmit">Log in</button>
+      </form>
+      <p class="demo-note">Demo mode: account details are saved only in this browser.</p>
+      <button class="btn btn-outline btn-full" id="quickDemoLogin" type="button">Quick demo student sign-in</button>
+    </section>
+  </div>
+
+  <!-- Upload modal -->
+  <div class="modal-backdrop hidden" id="uploadModal">
+    <section class="modal upload-modal" role="dialog" aria-modal="true" aria-labelledby="uploadTitle">
+      <button class="modal-close" data-close="uploadModal" aria-label="Close">×</button>
+      <div class="eyebrow">CONTRIBUTE TO THE LIBRARY</div>
+      <h2 id="uploadTitle">Share your notes.</h2>
+      <p class="modal-intro">Help someone understand a topic a little better.</p>
+      <form id="uploadForm">
+        <label class="field-label">Note title <input id="noteTitle" type="text" placeholder="e.g. Boolean Algebra — Complete Notes" required maxlength="90" /></label>
+        <div class="form-two">
+          <label class="field-label">Subject
+            <select id="noteSubject" required>
+              <option value="">Choose subject</option>
+              <option>Engineering Mathematics</option>
+              <option>Digital Electronics</option>
+              <option>C Programming</option>
+              <option>Engineering Chemistry</option>
+              <option>Physics</option>
+              <option value="Other">Data Structures &amp; Other</option>
+            </select>
+          </label>
+          <label class="field-label">Resource type
+            <select id="noteCategory">
+              <option>Lecture Notes</option>
+              <option>Exam Prep</option>
+              <option>Assignments</option>
+              <option>Lab Work</option>
+            </select>
+          </label>
+        </div>
+        <label class="field-label">Short description <textarea id="noteDescription" rows="3" placeholder="What will students learn from this resource?" maxlength="220"></textarea></label>
+        <label class="field-label">Attach a file
+          <input id="noteFile" type="file" accept=".pdf,.doc,.docx,.ppt,.pptx,.txt,.jpg,.jpeg,.png" required />
+          <small class="field-help">PDF, Word, PowerPoint, text or image · max 5 MB</small>
+        </label>
+        <button class="btn btn-primary btn-full" type="submit">Publish to library <span>↗</span></button>
+      </form>
+      <p class="demo-note">This demo stores uploaded files in your browser. Large-scale sharing needs a backend.</p>
+    </section>
+  </div>
+
+  <div class="toast" id="toast" role="status"></div>
+
+  <!-- In-app note preview modal -->
+  <div class="modal-backdrop hidden" id="previewModal">
+    <section class="modal upload-modal" role="dialog" aria-modal="true" aria-labelledby="previewTitle">
+      <button class="modal-close" data-close="previewModal" aria-label="Close">×</button>
+      <div class="eyebrow" id="previewMeta">NOTE PREVIEW</div>
+      <h2 id="previewTitle">Note Title</h2>
+      <p class="modal-intro" id="previewSub"></p>
+      <div id="previewDiagramWrap" class="hidden" style="background:#0b1220;border:1px solid #3c4b68;border-radius:10px;padding:14px;margin:0 0 14px;">
+        <div style="font-size:10px;letter-spacing:1.4px;font-weight:700;color:#72d9d0;margin-bottom:8px;">TOPIC DIAGRAM &amp; WORKED SOLUTION</div>
+        <pre id="previewDiagram" style="margin:0;color:#c9f7f2;font:11.5px/1.55 ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace;white-space:pre-wrap;overflow-x:auto;"></pre>
+      </div>
+      <pre id="previewContent" style="background:#0c1423;border:1px solid #34415a;border-radius:10px;padding:16px;color:#edf2ff;font:12px/1.7 var(--font);white-space:pre-wrap;max-height:50vh;overflow-y:auto;margin:0 0 18px;"></pre>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;">
+        <button class="btn btn-primary" id="previewDownloadBtn" type="button" style="flex:1;">↓ Download file</button>
+        <button class="btn btn-outline" data-close="previewModal" type="button">Close</button>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    // Starter seed notes (seed1 through seed27) covering core coursework without 1st-year/sem-1 labels
+    const seedNotes = [
+      {
+        id: "seed1",
+        title: "Engineering Mathematics — Formula Handbook",
+        subject: "Engineering Mathematics",
+        category: "Exam Prep",
+        description: "A compact revision guide covering calculus, matrices, differential equations and key formulas.",
+        author: "Aarav Sharma",
+        date: "2026-11-28",
+        views: 248,
+        fileName: "engineering-maths-formula-handbook.txt",
+        fileType: "TXT",
+        content: "ENGINEERING MATHEMATICS — FORMULA HANDBOOK\n\n1. Differentiation: d(x^n)/dx = n*x^(n-1)\n2. Integration: integral x^n dx = x^(n+1)/(n+1) + C, n != -1\n3. Gradient: grad(f) = (df/dx)i + (df/dy)j + (df/dz)k\n4. Divergence: div(F) = dP/dx + dQ/dy + dR/dz\n5. Curl: curl(F) = determinant of i,j,k and partial derivatives\n\nUse this as a quick revision sheet and verify formulas with your class notes."
+      },
+      {
+        id: "seed2",
+        title: "Digital Electronics — Logic Gates & Boolean Algebra",
+        subject: "Digital Electronics",
+        category: "Lecture Notes",
+        description: "Clear notes on logic gates, truth tables, Boolean laws, K-maps and simplification.",
+        author: "Priya Verma",
+        date: "2026-11-25",
+        views: 192,
+        fileName: "digital-electronics-notes.txt",
+        fileType: "TXT",
+        content: "DIGITAL ELECTRONICS — LOGIC GATES & BOOLEAN ALGEBRA\n\nAND: Y = A.B\nOR: Y = A + B\nNOT: Y = A'\nNAND: Y = (A.B)'\nNOR: Y = (A+B)'\nXOR: Y = A'B + AB'\n\nBoolean laws:\nA + 0 = A; A.1 = A; A + A' = 1; A.A' = 0\nDe Morgan: (A+B)' = A'B'; (AB)' = A'+B'\n\nK-map groups should be made in powers of two: 1, 2, 4, 8..."
+      },
+      {
+        id: "seed3",
+        title: "C Programming — Basics to Loops",
+        subject: "C Programming",
+        category: "Lecture Notes",
+        description: "Clear C notes with input/output, data types, conditions, loops and examples.",
+        author: "Rishav K.",
+        date: "2026-11-22",
+        views: 176,
+        fileName: "c-programming-basics.txt",
+        fileType: "TXT",
+        content: "C PROGRAMMING — BASICS TO LOOPS\n\n#include <stdio.h>\nint main(void) {\n    int i;\n    for (i = 1; i <= 5; i++) {\n        printf(\"%d\\n\", i);\n    }\n    return 0;\n}\n\nRemember: C is case-sensitive. printf and scanf must be lowercase. Use %d for int, %f for float, %c for char, and %s for string."
+      },
+      {
+        id: "seed4",
+        title: "Engineering Chemistry — Lab Viva Questions",
+        subject: "Engineering Chemistry",
+        category: "Lab Work",
+        description: "Frequently asked viva questions on titration, normality, indicators and corrosion.",
+        author: "Neha Singh",
+        date: "2026-11-18",
+        views: 141,
+        fileName: "chemistry-lab-viva.txt",
+        fileType: "TXT",
+        content: "ENGINEERING CHEMISTRY — LAB VIVA\n\nQ: What is normality?\nA: Number of gram-equivalents of solute per litre of solution.\n\nQ: What is an indicator?\nA: A substance that changes colour near the end point of a titration.\n\nQ: What is corrosion?\nA: Gradual deterioration of a material due to chemical or electrochemical reaction with its environment.\n\nQ: What is a buffer solution?\nA: A solution that resists change in pH when small amounts of acid or base are added."
+      },
+      {
+        id: "seed5",
+        title: "Physics — Important Numericals & Concepts",
+        subject: "Physics",
+        category: "Exam Prep",
+        description: "Selected practice problems and concise explanations for core physics topics.",
+        author: "Kabir Mehta",
+        date: "2026-11-15",
+        views: 118,
+        fileName: "physics-practice.txt",
+        fileType: "TXT",
+        content: "PHYSICS — PRACTICE TOPICS\n\n1. Dimensional analysis and unit conversion\n2. Wave motion: v = f lambda\n3. Work: W = F.s cos(theta)\n4. Power: P = W/t\n5. Simple harmonic motion: a = -omega^2 x\n\nPractice: Check units before substituting values. Write the formula, substitution and final unit."
+      },
+      {
+        id: "seed6",
+        title: "Digital Electronics — Flip-Flops & Counters",
+        subject: "Digital Electronics",
+        category: "Assignments",
+        description: "SR, JK, D and T flip-flops, characteristic tables, registers and counter basics.",
+        author: "Dev Patel",
+        date: "2026-11-12",
+        views: 104,
+        fileName: "flip-flops-counters.txt",
+        fileType: "TXT",
+        content: "FLIP-FLOPS & COUNTERS\n\nSR flip-flop: S=0,R=0 hold; S=0,R=1 reset; S=1,R=0 set; S=1,R=1 invalid (for NOR SR latch).\nD flip-flop: next state Q(next) = D.\nJK flip-flop: 00 hold, 01 reset, 10 set, 11 toggle.\nT flip-flop: T=0 hold; T=1 toggle.\n\nA register is a group of flip-flops used to store binary data. A counter is a sequential circuit that advances through a defined state sequence."
+      },
+      {
+        id: "seed7",
+        title: "C Programming — Pointers, Arrays & Functions",
+        subject: "C Programming",
+        category: "Assignments",
+        description: "Practice problems and clean explanations for arrays, pointers, strings and modular functions.",
+        author: "Ananya Roy",
+        date: "2026-11-30",
+        views: 215,
+        fileName: "c-pointers-arrays-functions.txt",
+        fileType: "TXT",
+        content: "C PROGRAMMING — POINTERS, ARRAYS & FUNCTIONS\n\n- '&x' gives the memory address of variable x.\n- '*ptr' dereferences pointer ptr to read/write the stored value.\n- Array name decays to pointer to its first element in expressions: arr[i] == *(arr + i).\n- Pass-by-value sends a copy; pass pointers when a function needs to update caller variables."
+      },
+      {
+        id: "seed8",
+        title: "Engineering Mathematics — Laplace & Matrices",
+        subject: "Engineering Mathematics",
+        category: "Lecture Notes",
+        description: "Eigenvalues, eigenvectors, Cayley-Hamilton theorem and standard Laplace transform pairs.",
+        author: "Vikram Nair",
+        date: "2026-11-29",
+        views: 184,
+        fileName: "maths-matrices-laplace.txt",
+        fileType: "TXT",
+        content: "ENGINEERING MATHEMATICS — MATRICES & LAPLACE\n\n- Characteristic equation: det(A - lambda * I) = 0.\n- Sum of eigenvalues = trace(A); product of eigenvalues = det(A).\n- L{1} = 1/s (s > 0); L{e^(at)} = 1/(s - a); L{sin(at)} = a/(s^2 + a^2); L{cos(at)} = s/(s^2 + a^2)."
+      },
+      {
+        id: "seed9",
+        title: "Physics — Optics, Diffraction & Lab Guide",
+        subject: "Physics",
+        category: "Lab Work",
+        description: "Young's double slit fringe width, resolving power and practical lab observation checklist.",
+        author: "Meera Joshi",
+        date: "2026-11-27",
+        views: 132,
+        fileName: "physics-optics-lab.txt",
+        fileType: "TXT",
+        content: "PHYSICS — OPTICS & LAB CHECKLIST\n\n- Fringe width in YDSE: beta = (lambda * D) / d.\n- Constructive interference path difference: n * lambda.\n- Destructive interference path difference: (2n - 1) * lambda / 2.\n- Record least count and zero error before taking main scale readings."
+      },
+      {
+        id: "seed10",
+        title: "C Programming — Arrays, Pointers, Strings & File I/O",
+        subject: "C Programming",
+        category: "Lecture Notes",
+        description: "Comprehensive C syntax guide covering pointers, structures, dynamic memory and file handling.",
+        author: "Rishav K.",
+        date: "2026-12-01",
+        views: 264,
+        fileName: "c-programming-complete.txt",
+        fileType: "TXT",
+        content: "C PROGRAMMING — COMPLETE SYNTAX & CONCEPTS\n\n1. POINTERS & ARRAYS\nSyntax:\n  int arr[4] = {10, 20, 30, 40};\n  int *ptr = arr;          // points to arr[0]\n  printf(\"%d\", *(ptr + 2)); // prints 30 (pointer arithmetic scales by sizeof(int))\n\nKey Rules:\n  - arr[i] is equivalent to *(arr + i).\n  - Pointer subtraction (ptr2 - ptr1) gives number of elements between them.\n  - Always initialize pointers (or set to NULL) to avoid dangling/wild pointers.\n\n2. STRUCTURES & ARROW OPERATOR\nSyntax:\n  typedef struct {\n      int rollNo;\n      char name[30];\n      float cgpa;\n  } Student;\n\n  Student s1 = {101, \"Aarav\", 8.9f};\n  Student *sp = &s1;\n  printf(\"%.2f\", sp->cgpa); // '->' dereferences struct pointer and accesses member\n\n3. DYNAMIC MEMORY ALLOCATION (<stdlib.h>)\nSyntax:\n  int *marks = (int *)malloc(5 * sizeof(int)); // uninitialized heap block\n  int *zeros = (int *)calloc(5, sizeof(int)); // zero-initialized block\n  marks = (int *)realloc(marks, 8 * sizeof(int)); // resize allocation\n  free(marks); marks = NULL; // always release heap memory & clear pointer\n\n4. FILE HANDLING (<stdio.h>)\nSyntax:\n  FILE *fp = fopen(\"notes.txt\", \"w\"); // modes: \"r\", \"w\", \"a\", \"r+\", \"w+\", \"a+\"\n  if (fp != NULL) {\n      fprintf(fp, \"Exam Score: %d\\n\", 92);\n      fclose(fp);\n  }\n\n5. COMMON EXAM PITFALLS\n  - Out-of-bounds array access causes undefined behavior.\n  - Forgetting '&' in scanf(\"%d\", &x) when reading scalar variables.\n  - Comparing strings with '==' compares addresses instead of characters; use strcmp(a, b) == 0."
+      },
+      {
+        id: "seed11",
+        title: "Engineering Mathematics — Matrices, Differential Equations & Calculus",
+        subject: "Engineering Mathematics",
+        category: "Exam Prep",
+        description: "Detailed notes on rank of matrices, eigenvalues, Taylor series and first/second-order ODEs.",
+        author: "Aarav Sharma",
+        date: "2026-12-01",
+        views: 295,
+        fileName: "engineering-maths-detailed.txt",
+        fileType: "TXT",
+        content: "ENGINEERING MATHEMATICS — FULL NOTES\n\n1. RANK OF A MATRIX & LINEAR SYSTEMS (AX = B)\n- Echelon Form: Convert matrix A using elementary row operations; number of non-zero rows = Rank(A).\n- Consistency Conditions:\n  * Rank(A) == Rank([A|B]) == n (unknowns): Unique solution.\n  * Rank(A) == Rank([A|B]) < n: Infinitely many solutions.\n  * Rank(A) != Rank([A|B]): Inconsistent (no solution).\n\n2. EIGENVALUES, EIGENVECTORS & CAYLEY-HAMILTON\n- Characteristic Equation: |A - lambda * I| = 0.\n- Eigenvector Equation: (A - lambda * I) * X = 0 (non-zero vector X).\n- Properties:\n  * Sum of eigenvalues = trace(A) = sum of diagonal elements.\n  * Product of eigenvalues = det(A).\n  * Cayley-Hamilton Theorem: Every square matrix satisfies its own characteristic equation, i.e., p(A) = 0 (useful for finding A^-1 and higher powers of A).\n\n3. ORDINARY DIFFERENTIAL EQUATIONS (ODE)\n- Linear First-Order ODE: dy/dx + P(x)*y = Q(x)\n  Integrating Factor (IF) = e^(integral P(x) dx)\n  General Solution: y * (IF) = integral Q(x) * (IF) dx + C\n- Second-Order Homogeneous Linear ODE with Constant Coefficients:\n  (D^2 + aD + b)y = 0 -> Auxiliary Equation: m^2 + a*m + b = 0\n  * Distinct real roots m1, m2: y = C1*e^(m1*x) + C2*e^(m2*x)\n  * Repeated real root m: y = (C1 + C2*x)*e^(m*x)\n  * Complex roots alpha +- i*beta: y = e^(alpha*x) * (C1*cos(beta*x) + C2*sin(beta*x))\n\n4. PARTIAL DERIVATIVES & MAXIMA/MINIMA OF f(x, y)\n- Stationary points: fx = 0 and fy = 0.\n- Let r = fxx, s = fxy, t = fyy. Discriminant: rt - s^2.\n  * If rt - s^2 > 0 and r < 0: Local Maximum.\n  * If rt - s^2 > 0 and r > 0: Local Minimum.\n  * If rt - s^2 < 0: Saddle Point."
+      },
+      {
+        id: "seed12",
+        title: "Digital Electronics — K-Maps, Combinational & Sequential Circuits",
+        subject: "Digital Electronics",
+        category: "Lecture Notes",
+        description: "In-depth notes on SOP/POS forms, Karnaugh maps, adders, multiplexers, flip-flops and counters.",
+        author: "Priya Verma",
+        date: "2026-12-02",
+        views: 231,
+        fileName: "digital-electronics-full.txt",
+        fileType: "TXT",
+        content: "DIGITAL ELECTRONICS — COMPREHENSIVE GUIDE\n\n1. CANONICAL FORMS & BOOLEAN ALGEBRA\n- Minterm (m_i): Product term covering all variables; uncomplemented = 1, complemented = 0. SOP: Sum of minterms Sigma m(...).\n- Maxterm (M_i): Sum term covering all variables; uncomplemented = 0, complemented = 1. POS: Product of maxterms Pi M(...).\n- Universal Gates:\n  * NAND alone can implement NOT, AND, OR, XOR, XNOR.\n  * NOR alone can implement NOT, AND, OR, XOR, XNOR.\n\n2. KARNAUGH MAP (K-MAP) MINIMIZATION\n- Gray Code ordering along axes (00, 01, 11, 10) ensures only 1-bit change between adjacent cells.\n- Group 1s (for SOP) in sizes of 1, 2, 4, 8, 16; wrap-around across edges is allowed.\n- Don't-care (X) cells can be included in a group if they enlarge the group, or left as 0.\n\n3. COMBINATIONAL CIRCUITS\n- Half Adder: Sum = A XOR B, Carry = A AND B.\n- Full Adder: Sum = A XOR B XOR Cin, Cout = (A AND B) + (Cin AND (A XOR B)).\n- Multiplexer (MUX): Selects 1 of 2^n data inputs using n select lines.\n  4:1 MUX Boolean expression: Y = S1'*S0'*I0 + S1'*S0*I1 + S1*S0'*I2 + S1*S0*I3.\n- Decoder: Converts n-bit binary input into up to 2^n active output lines.\n\n4. SEQUENTIAL CIRCUITS & COUNTERS\n- Latch is level-sensitive; Flip-Flop is edge-triggered (positive or negative edge) to prevent race/transparency issues.\n- Excitation Tables (to design synchronous counters):\n  * SR: 0->0: S=0,R=X | 0->1: S=1,R=0 | 1->0: S=0,R=1 | 1->1: S=X,R=0\n  * JK: 0->0: J=0,K=X | 0->1: J=1,K=X | 1->0: J=X,K=1 | 1->1: J=X,K=0\n  * D:  Q->Qnext: D = Qnext\n  * T:  Q->Qnext: T = Q XOR Qnext\n- Mod-N counter has N states and requires n flip-flops where 2^n >= N."
+      },
+      {
+        id: "seed13",
+        title: "Physics — Electromagnetism, Maxwell Equations & Quantum Basics",
+        subject: "Physics",
+        category: "Exam Prep",
+        description: "Detailed physics notes covering Gauss law, Faraday's law, Maxwell equations, de Broglie waves and lasers.",
+        author: "Kabir Mehta",
+        date: "2026-12-02",
+        views: 189,
+        fileName: "physics-em-quantum.txt",
+        fileType: "TXT",
+        content: "ENGINEERING PHYSICS — DETAILED NOTES\n\n1. ELECTROSTATICS & GAUSS'S LAW\n- Electric Flux: Phi_E = integral(E . dA) = q_enclosed / epsilon_0.\n- Differential Form: div(E) = rho / epsilon_0.\n- Conservative Field: curl(E) = 0, so E = -grad(V).\n\n2. MAGNETOSTATICS & FARADAY'S LAW\n- Biot-Savart Law: dB = (mu_0 / 4*pi) * (I * dl x r_hat) / r^2.\n- Ampere-Maxwell Law: curl(B) = mu_0 * J + mu_0 * epsilon_0 * (dE / dt).\n- Faraday's Law of Induction: emf = -d(Phi_B) / dt; curl(E) = -dB / dt.\n\n3. MAXWELL'S FOUR EQUATIONS (VACUUM / MATTER)\n- Gauss (Electric): div(D) = rho_free\n- Gauss (Magnetic): div(B) = 0 (no isolated magnetic monopoles)\n- Faraday: curl(E) = -dB / dt\n- Ampere-Maxwell: curl(H) = J_free + dD / dt\n- Electromagnetic wave speed in vacuum: c = 1 / sqrt(mu_0 * epsilon_0) approx 3 * 10^8 m/s.\n\n4. QUANTUM MECHANICS & LASERS\n- de Broglie Wavelength: lambda = h / p = h / (m * v), where h = 6.626 * 10^-34 J*s.\n- Heisenberg Uncertainty Principle: delta_x * delta_p >= h_bar / 2, where h_bar = h / (2*pi).\n- Time-Independent Schrodinger Equation (1D): -(h_bar^2 / 2m) * (d^2(psi)/dx^2) + V(x)*psi = E*psi.\n- Laser essentials: Population inversion, metastable state, stimulated emission, and optical resonator."
+      },
+      {
+        id: "seed14",
+        title: "Engineering Chemistry — Thermodynamics, Electrochemistry & Polymers",
+        subject: "Engineering Chemistry",
+        category: "Assignments",
+        description: "Thorough chemistry notes on Nernst equation, galvanic cells, phase rule, hardness of water and polymers.",
+        author: "Neha Singh",
+        date: "2026-12-02",
+        views: 158,
+        fileName: "engineering-chemistry-guide.txt",
+        fileType: "TXT",
+        content: "ENGINEERING CHEMISTRY — STUDY GUIDE\n\n1. ELECTROCHEMISTRY & NERNST EQUATION\n- Nernst Equation at 298 K:\n  E_cell = E0_cell - (0.0591 / n) * log10([Products] / [Reactants])\n- Relation with Gibbs Free Energy:\n  delta_G = -n * F * E_cell (spontaneous cell reaction when E_cell > 0, delta_G < 0).\n- Corrosion Control: Sacrificial anode (cathodic protection using more active metal like Mg or Zn), protective coatings, and inhibitors.\n\n2. WATER TECHNOLOGY & HARDNESS\n- Temporary hardness is caused by bicarbonates of Ca2+ and Mg2+ (removed by boiling or Clark's process).\n- Permanent hardness is caused by chlorides and sulfates of Ca2+ and Mg2+ (removed by ion-exchange or zeolite method).\n- Hardness is expressed in ppm (parts per million) as CaCO3 equivalent.\n\n3. POLYMERS & ENGINEERING MATERIALS\n- Addition (Chain-growth) Polymerization: Monomers with double/triple bonds add without losing small molecules (e.g., Polyethylene, PVC, PTFE/Teflon).\n- Condensation (Step-growth) Polymerization: Bifunctional monomers join with elimination of small molecules like H2O or HCl (e.g., Nylon-6,6, Bakelite).\n- Glass Transition Temperature (Tg): Temperature below which an amorphous polymer behaves like a hard, brittle glass."
+      },
+      {
+        id: "seed15",
+        title: "Data Structures — Arrays, Linked Lists, Stacks & Queues",
+        subject: "Other",
+        category: "Lecture Notes",
+        description: "Core data structures with time complexity notes, node structure syntax, and push/pop/enqueue logic.",
+        author: "Rishav K.",
+        date: "2026-12-02",
+        views: 212,
+        fileName: "data-structures-core-notes.txt",
+        fileType: "TXT",
+        content: "DATA STRUCTURES — CORE CONCEPTS & SYNTAX\n\n1. SINGLY LINKED LIST NODE (C SYNTAX)\nstruct Node {\n    int data;\n    struct Node* next;\n};\n\n- Access/Search: O(n); Insert at head: O(1); Insert/Delete at known position: O(n).\n- Always check for NULL before dereferencing 'head' or 'temp->next' to avoid segmentation faults.\n\n2. STACK (LIFO — LAST IN, FIRST OUT)\n- Operations: push(x), pop(), peek()/top(), isEmpty() — all O(1) with array top index or linked head.\n- Used in: function call stack, expression evaluation, parenthesis balancing, undo history.\n\n3. QUEUE (FIFO — FIRST IN, FIRST OUT)\n- Operations: enqueue(x), dequeue(), front(), isEmpty() — O(1) with front & rear pointers.\n- Circular Queue index advance formula:\n  rear = (rear + 1) % CAPACITY;\n  front = (front + 1) % CAPACITY;\n\n4. BIG-O COMPLEXITY CHEAT SHEET\n- O(1) constant < O(log n) logarithmic < O(n) linear < O(n log n) linearithmic < O(n^2) quadratic."
+      },
+      {
+        id: "seed16",
+        title: "Engineering Mathematics — Vector Calculus & Multiple Integrals",
+        subject: "Engineering Mathematics",
+        category: "Assignments",
+        description: "Line, surface and volume integrals, Green's, Stokes' and Gauss divergence theorems with examples.",
+        author: "Ananya Roy",
+        date: "2026-12-02",
+        views: 167,
+        fileName: "maths-vector-calculus-integrals.txt",
+        fileType: "TXT",
+        content: "VECTOR CALCULUS & MULTIPLE INTEGRALS\n\n1. DEL OPERATOR & VECTOR IDENTITIES\n- grad(phi) = (d(phi)/dx)i + (d(phi)/dy)j + (d(phi)/dz)k\n- div(F) = dFx/dx + dFy/dy + dFz/dz  (Solenoidal if div(F) = 0)\n- curl(F) = (dFz/dy - dFy/dz)i - (dFz/dx - dFx/dz)j + (dFy/dx - dFx/dy)k  (Irrotational if curl(F) = 0)\n\n2. INTEGRAL THEOREMS\n- Green's Theorem (2D region R bounded by closed curve C):\n  ∮_C (P dx + Q dy) = ∬_R (dQ/dx - dP/dy) dx dy\n- Stokes' Theorem (Surface S with boundary curve C):\n  ∮_C F . dr = ∬_S (curl F) . n_hat dS\n- Gauss Divergence Theorem (Closed surface S enclosing volume V):\n  ∬_S F . n_hat dS = ∭_V (div F) dV\n\n3. DOUBLE INTEGRAL ORDER OF INTEGRATION\n- Always sketch the region R in the xy-plane first before swapping dx dy to dy dx."
+      },
+      {
+        id: "seed17",
+        title: "Digital Electronics — Registers, Shift Registers & State Machines",
+        subject: "Digital Electronics",
+        category: "Exam Prep",
+        description: "SISO, SIPO, PISO, PIPO shift registers, ring/Johnson counters, and Mealy vs Moore state machines.",
+        author: "Dev Patel",
+        date: "2026-12-02",
+        views: 149,
+        fileName: "digital-registers-state-machines.txt",
+        fileType: "TXT",
+        content: "REGISTERS, SHIFT REGISTERS & STATE MACHINES\n\n1. SHIFT REGISTER MODES\n- SISO: Serial-In Serial-Out (delays data by N clock pulses for N flip-flops).\n- SIPO: Serial-In Parallel-Out (serial-to-parallel data conversion).\n- PISO: Parallel-In Serial-Out (parallel-to-serial transmission).\n- PIPO: Parallel-In Parallel-Out (temporary data storage).\n\n2. RING & JOHNSON COUNTERS (N FLIP-FLOPS)\n- Ring Counter: Mod-N (N distinct states; requires preset/clear initialization).\n- Twisted Ring / Johnson Counter: Mod-2N (2N distinct states with Q' fed back to D0).\n\n3. MEALY VS MOORE STATE MACHINES\n- Moore Machine: Output depends ONLY on current state; synchronous with clock.\n- Mealy Machine: Output depends on current state AND current inputs; can react within same clock cycle but glitch-sensitive."
+      },
+      {
+        id: "seed18",
+        title: "Engineering Chemistry — Spectroscopy, Phase Rule & Water Lab",
+        subject: "Engineering Chemistry",
+        category: "Lab Work",
+        description: "Gibbs phase rule, Beer-Lambert law, EDTA hardness titration steps and lab calculation formulas.",
+        author: "Neha Singh",
+        date: "2026-12-02",
+        views: 128,
+        fileName: "chemistry-phase-rule-titration.txt",
+        fileType: "TXT",
+        content: "PHASE RULE, SPECTROSCOPY & TITRATION LAB\n\n1. GIBBS PHASE RULE\n- Formula: F = C - P + 2\n  * F = Degrees of freedom (variance)\n  * C = Number of components\n  * P = Number of phases\n- At triple point of water (C = 1, P = 3): F = 1 - 3 + 2 = 0 (invariant).\n\n2. BEER-LAMBERT LAW\n- Absorbance: A = log10(I0 / I) = epsilon * c * l\n  * I0 = incident intensity, I = transmitted intensity\n  * epsilon = molar absorptivity, c = concentration, l = path length\n\n3. TITRATION & HARDNESS CALCULATION STEPS\n- Normality equation: N1 * V1 = N2 * V2\n- Always rinse burette with titrant and pipette with solution to avoid dilution error."
+      },
+      {
+        id: "seed19",
+        title: "Engineering Mathematics — Fourier Series & PDE Basics",
+        subject: "Engineering Mathematics",
+        category: "Exam Prep",
+        description: "Euler coefficients a0, an, bn, even/odd function shortcuts, and 1D heat/wave PDE separation of variables.",
+        author: "Aarav Sharma",
+        date: "2026-12-02",
+        views: 174,
+        fileName: "maths-fourier-series-pde.txt",
+        fileType: "TXT",
+        content: "FOURIER SERIES & PARTIAL DIFFERENTIAL EQUATIONS\n\n1. FOURIER SERIES ON [-L, L]\n- f(x) = a0/2 + sum_{n=1..inf} [ an*cos(n*pi*x/L) + bn*sin(n*pi*x/L) ]\n- Euler Formulas:\n  * a0 = (1/L) * integral_{-L}^{L} f(x) dx\n  * an = (1/L) * integral_{-L}^{L} f(x) * cos(n*pi*x/L) dx\n  * bn = (1/L) * integral_{-L}^{L} f(x) * sin(n*pi*x/L) dx\n- Symmetry Shortcuts:\n  * Even function f(-x) = f(x): bn = 0; an = (2/L) * integral_0^L f(x)*cos(n*pi*x/L) dx.\n  * Odd function f(-x) = -f(x): a0 = 0, an = 0; bn = (2/L) * integral_0^L f(x)*sin(n*pi*x/L) dx.\n\n2. SEPARATION OF VARIABLES FOR 1D HEAT EQUATION\n- PDE: du/dt = alpha^2 * (d^2u/dx^2)\n- Assume u(x, t) = X(x) * T(t):\n  * (1/alpha^2*T) * (dT/dt) = (1/X) * (d^2X/dx^2) = -lambda^2\n  * Yields spatial ODE X'' + lambda^2*X = 0 and temporal ODE T' + alpha^2*lambda^2*T = 0."
+      },
+      {
+        id: "seed20",
+        title: "Digital Electronics — Number Systems, Codes & Verilog Syntax",
+        subject: "Digital Electronics",
+        category: "Lecture Notes",
+        description: "Binary/hex conversions, 2's complement subtraction, Gray code, and basic gate/behavioral Verilog syntax.",
+        author: "Priya Verma",
+        date: "2026-12-02",
+        views: 205,
+        fileName: "digital-codes-verilog-syntax.txt",
+        fileType: "TXT",
+        content: "NUMBER SYSTEMS, CODES & VERILOG SYNTAX\n\n1. 2'S COMPLEMENT ARITHMETIC\n- To get 2's complement of N-bit binary: invert all bits (1's complement) and add 1.\n- Range of N-bit signed 2's complement integer: [-2^(N-1) to +2^(N-1) - 1].\n- Subtraction A - B = A + (2's complement of B); discard carry if A >= B.\n\n2. BINARY TO GRAY CODE CONVERSION\n- G[msb] = B[msb]\n- G[i] = B[i+1] XOR B[i] for remaining bits.\n\n3. VERILOG SYNTAX EXAMPLES\n- Continuous assignment (dataflow):\n  module half_adder(input a, input b, output sum, output carry);\n    assign sum = a ^ b;\n    assign carry = a & b;\n  endmodule\n\n- Combinational always block (behavioral):\n  always @(*) begin\n    if (sel) y = d1;\n    else     y = d0;\n  end"
+      },
+      {
+        id: "seed21",
+        title: "C Programming — Recursion, Preprocessor Macros & Structures",
+        subject: "C Programming",
+        category: "Exam Prep",
+        description: "Recursive call stack rules, #define macro pitfalls, enum/union usage, and command-line arguments syntax.",
+        author: "Rishav K.",
+        date: "2026-12-02",
+        views: 229,
+        fileName: "c-recursion-macros-unions.txt",
+        fileType: "TXT",
+        content: "C PROGRAMMING — RECURSION, MACROS & UNIONS\n\n1. RECURSION RULES\n- Every recursive function needs a clear base case to terminate and a progress step toward it.\n- Factorial example:\n  int fact(int n) {\n      if (n <= 1) return 1;      // base case\n      return n * fact(n - 1);  // recursive step\n  }\n\n2. PREPROCESSOR MACROS (#define)\n- Always wrap macro arguments and the whole expression in parentheses:\n  #define SQR(x) ((x) * (x))\n  // Without parentheses, SQR(a + b) expands to a + b * a + b (wrong precedence!).\n\n3. UNION VS STRUCT\n- Struct allocates separate memory for every member (sum of sizes + padding).\n- Union shares one memory block across all members (size = largest member); only one active value is valid at a time.\n\n4. COMMAND-LINE ARGUMENTS\n  int main(int argc, char *argv[]) {\n      // argc = argument count (>= 1), argv[0] = program name\n      return 0;\n  }"
+      },
+      {
+        id: "seed22",
+        title: "Physics — Semiconductors, Band Theory & Hall Effect",
+        subject: "Physics",
+        category: "Lecture Notes",
+        description: "Intrinsic vs extrinsic semiconductors, Fermi level, p-n junction depletion region, and Hall coefficient.",
+        author: "Kabir Mehta",
+        date: "2026-12-02",
+        views: 162,
+        fileName: "physics-semiconductors-hall-effect.txt",
+        fileType: "TXT",
+        content: "SOLID STATE PHYSICS — SEMICONDUCTORS & HALL EFFECT\n\n1. CARRIER CONCENTRATION & MASS ACTION LAW\n- Intrinsic carrier concentration: n_i = p_i; at thermal equilibrium: n * p = n_i^2.\n- N-type (donor doped, e.g., P, As): n >> p, Fermi level shifts closer to conduction band.\n- P-type (acceptor doped, e.g., B, Ga): p >> n, Fermi level shifts closer to valence band.\n\n2. HALL EFFECT\n- Transverse voltage (Hall voltage V_H) develops when current I flows perpendicular to magnetic field B.\n- Hall coefficient: R_H = 1 / (n * q) = (V_H * t) / (I * B), where t is sample thickness.\n- Sign of V_H / R_H identifies majority carrier type (negative for electrons, positive for holes)."
+      },
+      {
+        id: "seed23",
+        title: "Engineering Chemistry — Chemical Kinetics, Catalysis & Fuels",
+        subject: "Engineering Chemistry",
+        category: "Exam Prep",
+        description: "First-order rate law, half-life formula, Arrhenius equation, calorific value (HCV/LCV), and catalysis.",
+        author: "Neha Singh",
+        date: "2026-12-02",
+        views: 145,
+        fileName: "chemistry-kinetics-fuels.txt",
+        fileType: "TXT",
+        content: "CHEMICAL KINETICS & FUELS — REVISION NOTES\n\n1. FIRST-ORDER REACTION KINETICS\n- Integrated rate law: k = (2.303 / t) * log10([A]_0 / [A]_t).\n- Half-life (independent of initial concentration): t_1/2 = 0.693 / k.\n\n2. ARRHENIUS EQUATION\n- Rate constant temperature dependence: k = A * exp(-E_a / (R * T)).\n- Two-temperature form: log10(k2 / k1) = (E_a / (2.303 * R)) * ((T2 - T1) / (T1 * T2)).\n\n3. CALORIFIC VALUE OF FUELS\n- Dulong's formula for HCV (kcal/kg): (1/100) * [8080*C + 34500*(H - O/8) + 2240*S].\n- Net / Lower Calorific Value (LCV): HCV - 0.09 * H * 587 (latent heat of steam condensation)."
+      },
+      {
+        id: "seed24",
+        title: "Data Structures — Binary Trees, BST Traversal & Complexity",
+        subject: "Other",
+        category: "Assignments",
+        description: "Inorder, preorder and postorder traversals, Binary Search Tree rules, and tree height/node formulas.",
+        author: "Dev Patel",
+        date: "2026-12-02",
+        views: 196,
+        fileName: "dsa-trees-bst-traversals.txt",
+        fileType: "TXT",
+        content: "TREES & BINARY SEARCH TREES (BST)\n\n1. TREE NODE STRUCTURE (C SYNTAX)\nstruct TreeNode {\n    int key;\n    struct TreeNode *left;\n    struct TreeNode *right;\n};\n\n2. DEPTH-FIRST TRAVERSALS\n- Inorder (Left, Root, Right): yields sorted keys for a valid Binary Search Tree.\n- Preorder (Root, Left, Right): useful for copying/serializing tree structure.\n- Postorder (Left, Right, Root): useful for deleting/freeing tree nodes safely.\n\n3. BINARY TREE PROPERTIES (HEIGHT h, ROOT AT h = 0)\n- Max nodes at level l: 2^l; max nodes in binary tree of height h: 2^(h+1) - 1.\n- Balanced BST search/insert/delete: O(log n) average; skewed BST degrades to O(n)."
+      },
+      {
+        id: "seed25",
+        title: "Engineering Mathematics — Probability, Bayes Theorem & Distributions",
+        subject: "Engineering Mathematics",
+        category: "Exam Prep",
+        description: "Conditional probability, total probability, Bayes theorem, expectation, variance and binomial/Poisson rules.",
+        author: "Vikram Nair",
+        date: "2026-12-02",
+        views: 219,
+        fileName: "maths-probability-bayes-distributions.txt",
+        fileType: "TXT",
+        content: "PROBABILITY, BAYES THEOREM & DISTRIBUTIONS\n\n1. CONDITIONAL & BAYES THEOREM\n- Conditional Probability: P(A | B) = P(A ∩ B) / P(B), provided P(B) > 0.\n- Law of Total Probability (partition B1..Bn): P(A) = sum_{i=1..n} P(Bi) * P(A | Bi).\n- Bayes Theorem: P(Bi | A) = [ P(Bi) * P(A | Bi) ] / sum_{j=1..n} [ P(Bj) * P(A | Bj) ].\n\n2. EXPECTATION, VARIANCE & KEY DISTRIBUTIONS\n- Expectation: E[X] = sum x * P(x) (discrete) or integral x * f(x) dx (continuous).\n- Variance: Var(X) = E[X^2] - (E[X])^2; Standard Deviation sigma = sqrt(Var(X)).\n- Binomial(n, p): P(X = k) = C(n, k) * p^k * (1 - p)^(n - k), Mean = n*p, Var = n*p*(1 - p).\n- Poisson(lambda): P(X = k) = (e^(-lambda) * lambda^k) / k!, Mean = lambda, Var = lambda."
+      },
+      {
+        id: "seed26",
+        title: "C Programming — Dynamic Arrays, Linked Queue & Bitwise Tricks",
+        subject: "C Programming",
+        category: "Assignments",
+        description: "Bitwise masks, dynamic 2D array allocation syntax, pointer-to-pointer logic and clean error checks.",
+        author: "Ananya Roy",
+        date: "2026-12-02",
+        views: 187,
+        fileName: "c-bitwise-dynamic-arrays.txt",
+        fileType: "TXT",
+        content: "BITWISE OPERATIONS & DYNAMIC ARRAYS IN C\n\n1. BITWISE OPERATORS & MASKS (0-INDEXED BIT k)\n- Set bit k:    flags |= (1U << k);\n- Clear bit k:  flags &= ~(1U << k);\n- Toggle bit k: flags ^= (1U << k);\n- Check bit k:  int isSet = (flags & (1U << k)) != 0;\n- Power-of-two check (for n > 0): (n & (n - 1)) == 0.\n\n2. DYNAMICALLY ALLOCATED 2D MATRIX (rows x cols)\nint **mat = (int **)malloc(rows * sizeof(int *));\nfor (int i = 0; i < rows; i++) {\n    mat[i] = (int *)calloc(cols, sizeof(int));\n}\n// Always free each row first, then the row-pointer array:\nfor (int i = 0; i < rows; i++) free(mat[i]);\nfree(mat); mat = NULL;"
+      },
+      {
+        id: "seed27",
+        title: "Digital Electronics — Binary, Octal, Decimal & Hexadecimal Exam Guide",
+        subject: "Digital Electronics",
+        category: "Exam Prep",
+        description: "In-depth exam practice guide on positional weights, base conversions, fractional arithmetic, complements and hex/octal shortcuts.",
+        author: "Priya Verma",
+        date: "2026-12-02",
+        views: 256,
+        fileName: "digital-binary-octal-decimal-hex-exam-guide.txt",
+        fileType: "TXT",
+        content: "BINARY, OCTAL, DECIMAL & HEXADECIMAL NUMBER SYSTEMS — EXAM PRACTICE GUIDE\n\n1. POSITIONAL NUMBER SYSTEM FUNDAMENTALS (RADIX / BASE r)\n- A number system with base (radix) r uses r distinct digit symbols from 0 to (r - 1).\n- Positional value of a digit d_k at position k (where integer positions are k = 0, 1, 2... from right to left of radix point, and fractional positions are k = -1, -2, -3... from left to right of radix point) is:\n    Value = sum [ d_k * r^k ]\n- Four core digital number systems:\n  1) Decimal (Base r = 10): Digits {0, 1, 2, 3, 4, 5, 6, 7, 8, 9}. Everyday human counting base.\n  2) Binary (Base r = 2): Digits {0, 1}. Each digit is a 'bit'; 4 bits = nibble, 8 bits = byte. Matches two-state logic (LOW/HIGH, 0/1).\n  3) Octal (Base r = 8): Digits {0, 1, 2, 3, 4, 5, 6, 7}. Each octal digit maps to exactly 3 binary bits (since 8 = 2^3).\n  4) Hexadecimal (Base r = 16): Digits {0..9} plus
